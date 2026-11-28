@@ -19,22 +19,26 @@ def encode(instance, n):
     
     # each vertex appears at least and at most once
     for v in range(n):
+        clause = []
         for p in range(n):
-            cnf.append([varID(v,p,n)]) #v at p1 OR at p2 OR ...
-            for p1 in range(n):
-                for p2 in range(p1+1, n):
-                    cnf.append([-varID(v,p1,n), -varID(v,p2,n)]) #not v on position p1 OR not v on position p2 for each two pos
+            clause.append(varID(v,p,n)) #v at p1 OR at p2 OR ...
+        cnf.append(clause)
+        for p1 in range(n):
+            for p2 in range(p1+1, n):
+                cnf.append([-varID(v,p1,n), -varID(v,p2,n)]) #not v on position p1 OR not v on position p2 for each two pos
     # each position has at least and at most one vertex there
     for p in range(n):
+        clause = []
         for v in range(n):
-            cnf.append([varID(v,p,n)]) #v1 OR v2 OR ...
+            clause.append(varID(v,p,n)) #v1 OR v2 OR ...
+        cnf.append(clause)
         for u in range(n):
-            for w in range(n):
+            for w in range(u+1, n):
                 cnf.append([-varID(u,p,n), -varID(w,p,n)]) #not u OR not w for each two
     # ensure no directed edges are missing (at least 1->2, not necessarily 2->1)
     for u in range(n):
         for v in range(n):
-            if (u,v) not in edges and u != v:
+            if [u+1,v+1] not in edges and u != v:
                 for p in range(n-1):
                     cnf.append([-varID(u,p,n), -varID(v,p+1,n)])
     return cnf
@@ -47,7 +51,7 @@ def call_solver(cnf, nr_vars, output_name, solver_name, verbosity):
     with open(output_name, "w") as file:
         file.write("p cnf " + str(nr_vars) + " " + str(len(cnf)) + '\n')
         for clause in cnf:
-            file.write(' '.join(str(lit) for lit in clause) + '0\n')
+            file.write(' '.join(str(lit) for lit in clause) + ' 0\n')
 
     # call the solver and return the output
     return subprocess.run(['./' + solver_name, '-model', '-verb=' + str(verbosity) , output_name], stdout=subprocess.PIPE)
