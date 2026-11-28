@@ -15,7 +15,7 @@ An example of a valid input:
 ```
 This graph contains a Hamiltonian path. The correct output is:
 ```
-true
+True
 ```
 
 TODO:

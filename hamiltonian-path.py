@@ -11,42 +11,50 @@ def load_instance(input_file_name):
                 line = [int(i) for i in line]
                 edges.append(line)
     return edges
-"""
-def encode(instance):
+
+def encode(instance, n):
     # given the instance, create a cnf formula, i.e. a list of lists of integers
-    # also return the total number of variables used
 
     cnf = []
+    
+    # each vertex appears at least and at most once
+    for v in range(n):
+        for p in range(n):
+            cnf.append([varID(v,p,n)]) #v at p1 OR at p2 OR ...
+            for p1 in range(n):
+                for p2 in range(p1+1, n):
+                    cnf.append([-varID(v,p1,n), -varID(v,p2,n)]) #not v on position p1 OR not v on position p2 for each two pos
+    # each position has at least and at most one vertex there
+    for p in range(n):
+        for v in range(n):
+            cnf.append([varID(v,p,n)]) #v1 OR v2 OR ...
+        for u in range(n):
+            for w in range(n):
+                cnf.append([-varID(u,p,n), -varID(w,p,n)]) #not u OR not w for each two
+    # ensure no directed edges are missing (at least 1->2, not necessarily 2->1)
+    for u in range(n):
+        for v in range(n):
+            if (u,v) not in edges and u != v:
+                for p in range(n-1):
+                    cnf.append([-varID(u,p,n), -varID(v,p+1,n)])
+    return cnf
 
-    # no two tiles are at the same place at the same time, i.e. at most 1 of n is in p, t
-    for t in range(MAKESPAN+1):
-        for p in range(NR_TILES):
-            for n1 in range(NR_TILES):
-                for n2 in range(n1+1, NR_TILES):
-                    cnf.append([-pos_to_atID(n1,p,t), -pos_to_atID(n2,p,t)])
+def varID(v, p, n):
+    return v*n + p + 1
 
-    # a tile can not be at two places at the same time, i.e. at most 1 of p is in n, t
-    for t in range(MAKESPAN+1):
-        for n in range(NR_TILES):
-            for p1 in range(NR_TILES):
-                for p2 in range(p1+1, NR_TILES):
-                    cnf.append([-pos_to_atID(n,p1,t), -pos_to_atID(n,p2,t)])
-
-    return (cnf, nr_vars)
-"""
 def call_solver(cnf, nr_vars, output_name, solver_name, verbosity):
     # print CNF into formula.cnf in DIMACS format
     with open(output_name, "w") as file:
         file.write("p cnf " + str(nr_vars) + " " + str(len(cnf)) + '\n')
         for clause in cnf:
-            file.write(' '.join(str(lit) for lit in clause) + '\n')
+            file.write(' '.join(str(lit) for lit in clause) + '0\n')
 
     # call the solver and return the output
     return subprocess.run(['./' + solver_name, '-model', '-verb=' + str(verbosity) , output_name], stdout=subprocess.PIPE)
 
 #edit
 def print_result(model):
-    return (model is not None) #there exists a model of the problem -> true, otherwise false
+    print(model is not None) #there exists a model of the problem -> true, otherwise false
 
 if __name__ == "__main__":
 
@@ -93,11 +101,12 @@ if __name__ == "__main__":
 
     # get the input instance
     instance = load_instance(args.input)
-    N_edges = instance[0][0]
+    n = instance[0][0]
     edges = instance[1:]
 
     # encode the problem to create CNF formula
-    cnf, nr_vars = encode(instance)
+    cnf = encode(instance, n)
+    nr_vars = n*n
 
     # call the SAT solver and get the result
     result = call_solver(cnf, nr_vars, args.output, args.solver, args.verb)
