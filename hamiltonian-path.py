@@ -92,7 +92,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "-i",
         "--input",
-        default="instances/input_sat_medium.in",
+        default="instances/input_sat1.in",
         type=str,
         help=(
             "The instance file."
