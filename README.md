@@ -3,6 +3,7 @@
 ## Problem description
 A graph contains a Hamiltonian path if and only if it has a path which connects all the vertices. Therefore, we need to tell if a graph has a Hamiltonian path or not. We have an input graph: This includes the information about which edges of the graph are present in such graph based on which vertices connect them. The graph is going to be directed.
 We need to encode it in a CNF formula. Every vertex needs to be visited exactly once in order for a H. path to exist. It is known that this problem is NP-complete.
+
 ### Input
 N = number of vertices of the graph on the first line
 For each line after that, an edge oriented from ith to jth vertex.
@@ -21,16 +22,26 @@ True
 ## Encoding
 The problem is encoded with variables which represent a vertex at a specific position. We have n vertices v, each can be present at a specific position p. Each variable vertex(v,p) represents a vertex v at position p.
 What we need to encode:
-Each vertex appears at least once
-$\bigvee_{p=0}^{n-1} vertex(v,p)$ for each $v$
-Each vertex appears at most once
-$\bigwedge_{0 <= p_1 < p_2 < n} \neg vertex(v,p_1) \vee \neg vertex(v,p_2)$ for each $v$
-Each position has at least one vertex
-$\bigvee_{v=0}^{n-1} vertex(v,p)$ for each $p$
-Each position has at most one vertex
-$\bigwedge_{0 <= u < w < n} \neg vertex(u,p) \vee \neg vertex(w,p)$ for each $p$
-No directed edges are missing
-$\bigwedge_{(u,v) \notin E, u != v} \neg vertex(u,p) \vee \neg vertex(v,p+1)$ for each $p < n-1$
+ - Each vertex appears at least once
+
+    $\bigvee_{p=0}^{n-1} vertex(v,p)$ for each $v$
+
+ - Each vertex appears at most once
+
+    $\bigwedge_{0 \le p_1 < p_2 < n} \neg vertex(v,p_1) \vee \neg vertex(v,p_2)$ for each $v$
+
+ - Each position has at least one vertex
+
+    $\bigvee_{v=0}^{n-1} vertex(v,p)$ for each $p$
+
+ - Each position has at most one vertex
+
+    $\bigwedge_{0 \le u < w < n} \neg vertex(u,p) \vee \neg vertex(w,p)$ for each $p$
+
+ - No directed edges are missing
+
+    $\bigwedge_{(u,v) \notin E, u != v} \neg vertex(u,p) \vee \neg vertex(v,p+1)$ for each $p < n-1$
+
 ## User documentation
 Basic usage:
 ```
