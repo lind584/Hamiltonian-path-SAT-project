@@ -18,16 +18,19 @@ This graph contains a Hamiltonian path. The correct output is:
 True
 ```
 
-TODO:
 ## Encoding
-The problem is encoded with variables which represent a vertex at a specific position. We have n vertices v, each can be present at a specific position p.
+The problem is encoded with variables which represent a vertex at a specific position. We have n vertices v, each can be present at a specific position p. Each variable vertex(v,p) represents a vertex v at position p.
 What we need to encode:
-No two vertices share the same position
 Each vertex appears at least once
+$\bigvee_{p=0}^{n-1} vertex(v,p)$ for each $v$
 Each vertex appears at most once
+$\bigwedge_{0 <= p_1 < p_2 < n} \neg vertex(v,p_1) \vee \neg vertex(v,p_2)$ for each $v$
 Each position has at least one vertex
-Each psoition has at most one vertex
+$\bigvee_{v=0}^{n-1} vertex(v,p)$ for each $p$
+Each position has at most one vertex
+$\bigwedge_{0 <= u < w < n} \neg vertex(u,p) \vee \neg vertex(w,p)$ for each $p$
 No directed edges are missing
+$\bigwedge_{(u,v) \notin E, u != v} \neg vertex(u,p) \vee \neg vertex(v,p+1)$ for each $p < n-1$
 ## User documentation
 Basic usage:
 ```
@@ -37,6 +40,9 @@ hamiltonian-path.py [-i INPUT] [-o OUTPUT] [-s SOLVER] [-v {0,1}]
 * `-o OUTPUT`, `--output OUTPUT` : Output file for the DIMACS format (i.e. the CNF formula).
 * `-s SOLVER`, `--solver SOLVER` : The SAT solver to be used.
 *  `-v {0,1}`, `--verb {0,1}` :  Verbosity of the SAT solver used.
+
+TODO:
 ## Example instances
 (what is in the instances folder)
 ## Experiments
+Experiments were run on 8 × Intel® Core™ i5-10300H CPU @ 2.50GHz on 16 GiB of RAM (15,5 GiB usable) on Debian 13 Linux.
