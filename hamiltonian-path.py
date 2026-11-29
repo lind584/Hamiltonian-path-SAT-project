@@ -38,7 +38,7 @@ def encode(instance, n):
     # ensure no directed edges are missing (at least 1->2, not necessarily 2->1)
     for u in range(n):
         for v in range(n):
-            if [u+1,v+1] not in edges and u != v:
+            if [u+1,v+1] not in edges and u != v: #+1 since the input is indexed from 1, not from 0
                 for p in range(n-1):
                     cnf.append([-varID(u,p,n), -varID(v,p+1,n)])
     return cnf
@@ -85,7 +85,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "-s",
         "--solver",
-        default="solver",
+        default="glucose-syrup",
         type=str,
         help=(
             "The SAT solver to be used."
