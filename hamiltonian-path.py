@@ -56,9 +56,34 @@ def call_solver(cnf, nr_vars, output_name, solver_name, verbosity):
     # call the solver and return the output
     return subprocess.run(['./' + solver_name, '-model', '-verb=' + str(verbosity) , output_name], stdout=subprocess.PIPE)
 
-#edit
-def print_result(model):
-    print(model is not None) #there exists a model of the problem -> true, otherwise false
+def print_result(result):
+    for line in result.stdout.decode('utf-8').split('\n'):
+        print(line)                 # print the whole output of the SAT solver to stdout, so you can see the raw output for yourself
+
+    # check the returned result
+    if (result.returncode == 20):       # returncode for SAT is 10, for UNSAT is 20
+        print(False)
+        return
+
+    # parse the model from the output of the solver
+    # the model starts with 'v'
+    model = []
+    for line in result.stdout.decode('utf-8').split('\n'):
+        if line.startswith("v"):    # there might be more lines of the model, each starting with 'v'
+            vars = line.split(" ")
+            vars.remove("v")
+            model.extend(int(v) for v in vars)      
+    model.remove(0) # 0 is the end of the model, just ignore it
+
+    # decode the meaning of the assignment
+    path = []
+    for p in range(n):
+        for vertex in range(n):
+            if model[varID(vertex,p,n) - 1] in vars:
+                path.append(vertex)
+    print(True)
+    print()
+
 
 if __name__ == "__main__":
 
