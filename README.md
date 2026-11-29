@@ -55,8 +55,13 @@ hamiltonian-path.py [-i INPUT] [-o OUTPUT] [-s SOLVER] [-v {0,1}]
 * `-s SOLVER`, `--solver SOLVER` : The SAT solver to be used.
 *  `-v {0,1}`, `--verb {0,1}` :  Verbosity of the SAT solver used.
 
-TODO:
 ## Example instances
-(what is in the instances folder)
+* `input_sat1.in`: A 4-vertices solvable instance.
+* `input_unsat1.in`: A simple 4-vertices unsolvable instance.
+* `input_unsat2.in`: An unsolvable instance of 4 vertices where all are theoretically connected, yet a *Hamiltonian* path does not exist here.
+* `input_sat_medium.in`: A medium, solvable instance of 5 vertices.
+* `input_sat_hard.in`: A solvable instance of 15 vertices that takes approximately 0.02s to solve on our machine. [Source](https://houseofgraphs.org/graphs/16695)
+
+TODO:
 ## Experiments
 Experiments were run on 8 × Intel® Core™ i5-10300H CPU @ 2.50GHz on 16 GiB of RAM (15,5 GiB usable) on Debian 13 Linux.
